@@ -1,10 +1,10 @@
 // Gera o site estático em dist/: página principal, uma página por carta e a pré-visualização de cada uma.
-import {readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {previa} from './desenho.mjs';
 
 const SITE='https://carta-a-carta.web.app';
 const NIVEIS=JSON.parse(readFileSync('data/perguntas.json','utf8'));
-const modelo=readFileSync('src/index.html','utf8');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 
 function pagina(titulo,desc,url,img){
@@ -27,8 +27,11 @@ function pagina(titulo,desc,url,img){
 
 rmSync('dist',{recursive:true,force:true});
 for(const d of ['c','og'])mkdirSync('dist/'+d,{recursive:true});
-copyFileSync('src/app.css','dist/app.css');
-writeFileSync('dist/app.js',`const NIVEIS=${JSON.stringify(NIVEIS)};\n`+readFileSync('src/app.js','utf8'));
+// nome com impressão digital: uma versão nova nunca fica presa na cache do telemóvel
+const ficheiro=(ext,txt)=>{const f=`app.${createHash('sha1').update(txt).digest('hex').slice(0,8)}.${ext}`;writeFileSync('dist/'+f,txt);return '/'+f};
+const css=ficheiro('css',readFileSync('src/app.css','utf8'));
+const js=ficheiro('js',`const NIVEIS=${JSON.stringify(NIVEIS)};\n`+readFileSync('src/app.js','utf8'));
+const modelo=readFileSync('src/index.html','utf8').replace('/app.css',css).replace('/app.js',js);
 
 const lema='Perguntas para trocar à distância, uma carta de cada vez.';
 writeFileSync('dist/og/capa.png',previa(NIVEIS[1],null,lema));

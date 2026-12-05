@@ -31,7 +31,7 @@ for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39]]){
     assert(b.length<300_000,f+' pesa demais para a pré-visualização do WhatsApp');
   }
 }
-assert(!readFileSync('dist/app.js','utf8').includes('claude.ai'),'URL do artefacto');
+assert(!readFileSync('dist/'+readFileSync('dist/index.html','utf8').match(/app\.\w+\.js/)[0],'utf8').includes('claude.ai'),'URL do artefacto');
 
 const browser=await chromium.launch();
 for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador',{width:1280,height:800}]]){
