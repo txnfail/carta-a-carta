@@ -93,7 +93,7 @@ button{cursor:pointer}
 .acoes .btn:not(.principal){flex:1 1 0;padding:8px 6px;font-size:15px;min-height:44px;white-space:nowrap}
 .btn[hidden]{display:none}
 /* Enviar e Enviar imagem partilham a primeira linha; os outros botões vão para a seguinte */
-.acoes #enviar{flex:2 1 0}
+.acoes #enviar{flex:1 1 100%} /* linha própria; os outros três partilham a de baixo */
 .btn[aria-disabled=true],.btn:disabled{opacity:.4;pointer-events:none}
 .ok{max-width:var(--w);margin:10px auto 0;color:var(--verde);min-height:1.4em;font-size:14px}
 
