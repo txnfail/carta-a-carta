@@ -50,7 +50,7 @@ function mostrar(c,tipo){
   $('cena').classList.toggle('il',il);
   $('cena').style.backgroundImage=il?`url(/ilustracoes/c-${pag(c.id)}.webp)`:'';
   $('gravura').innerHTML=n.gravura.map(d=>`<path d="${d}"/>`).join('');
-  $('corpo').style.setProperty('--cor',n.id===1?'var(--ocre)':n.id===2?'var(--verde)':'var(--vermelho)');
+  $('corpo').style.setProperty('--cor',['','var(--ocre)','var(--verde)','var(--vermelho)','var(--azul)'][n.id]);
   $('nivelNome').textContent=n.nome+(c.minha?' · tua':'');
   if(c.minha){$('numero').textContent='+';$('de').textContent='TUA'}
   else{$('numero').textContent=c.id.split('-')[2].padStart(2,'0');$('de').textContent='DE '+n.p.length}

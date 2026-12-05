@@ -19,7 +19,7 @@ const NIVEIS=JSON.parse(readFileSync('data/perguntas.json','utf8'));
 const guardado=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
 
 // 1. Meta tags OG e imagens geradas
-for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39],['3-27',2,26]]){
+for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39],['3-27',2,26],['4-07',3,6]]){
   const h=readFileSync(`dist/c/${k}.html`,'utf8');
   const og=p=>h.match(new RegExp(`<meta property="og:${p}" content="([^"]*)"`))?.[1];
   assert.equal(og('description'),NIVEIS[n].p[i].replace(/&/g,'&amp;'));
@@ -110,13 +110,13 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   await p.reload();
   assert.match(await txt('minhas'),/pergunta de teste/);
   assert.equal(await p.inputValue('#nome'),'Zé');
-  assert.match(await txt('restam'),/ DE 121 CARTAS$/);
+  assert.match(await txt('restam'),/ DE 146 CARTAS$/);
 
   // recomeçar
   await p.click('#recomecar');await p.click('#recomecar');
   assert.deepEqual(await guardado(p,'cac-usadas'),[]);
   assert.equal(await txt('historico'),'Ainda não trocaram nenhuma carta.');
-  assert.equal(await txt('restam'),'121 DE 121 CARTAS');
+  assert.equal(await txt('restam'),'146 DE 146 CARTAS');
 
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'scroll horizontal');
   assert.deepEqual(erros,[]);
