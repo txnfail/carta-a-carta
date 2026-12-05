@@ -51,7 +51,14 @@
    "Que filme consegues ver vezes sem conta?",
    "Qual foi o primeiro dinheiro que ganhaste, e como?",
    "Que passatempo gostavas de experimentar?",
-   "Qual é a tua receita para um bom fim de semana?"
+   "Qual é a tua receita para um bom fim de semana?",
+   "Qual foi o pior corte de cabelo que já tiveste?",
+   "Que habilidade tens que não serve para nada?",
+   "Planeias tudo ou vais vendo?",
+   "Sobre que assunto conseguias falar uma hora seguida?",
+   "Gostavas de ser famoso? De que maneira?",
+   "Se a tua casa estivesse a arder e só pudesses salvar uma coisa, qual era?",
+   "Se tivesses de dar uma palestra amanhã sem preparação, sobre o que falavas?"
   ]
  },
  {
@@ -106,7 +113,14 @@
    "Que pergunta detestas que te façam?",
    "Como costumas lidar com uma discussão?",
    "O que gostavas de aprender com alguém mais velho?",
-   "Que promessa fizeste a ti próprio?"
+   "Que promessa fizeste a ti próprio?",
+   "Que coisa te deixou mesmo entusiasmado da última vez?",
+   "É isto que imaginavas estar a fazer da vida?",
+   "Qual foi o momento mais embaraçoso da tua vida?",
+   "O que é sério demais para se brincar com isso?",
+   "Aos 90 anos, preferias ter a cabeça ou o corpo de alguém com 30?",
+   "Como é a tua família: próxima, distante, barulhenta?",
+   "O que mudavas na forma como foste criado?"
   ]
  },
  {
@@ -160,7 +174,34 @@
    "O que significa para ti ser livre?",
    "Quem te conhece melhor do que tu próprio?",
    "O que estás a aprender sobre ti este ano?",
-   "Se esta fosse a nossa última conversa, o que me querias dizer?"
+   "Se esta fosse a nossa última conversa, o que me querias dizer?",
+   "Se uma bola de cristal te pudesse dizer a verdade sobre uma coisa, o que perguntavas?",
+   "Quando foi a última vez que choraste à frente de alguém? E sozinho?",
+   "O que andas a evitar neste momento?",
+   "Se fôssemos amigos próximos, o que era importante eu saber sobre ti?"
+  ]
+ },
+ {
+  "id": 4,
+  "nome": "Entre nós",
+  "classe": "n4",
+  "cor": "#2E4A7A",
+  "gravura": [
+   "M20 52h76v54H20z",
+   "M20 52l38 30 38-30",
+   "M20 106l28-26M96 106l-28-26",
+   "M128 44c-5-9-20-6-17 5 2 6 9 11 17 17 8-6 15-11 17-17 3-11-12-14-17-5z",
+   "M100 66c6-2 10-6 14-10",
+   "M110 92h36M118 102h28M126 112h20"
+  ],
+  "p": [
+   "Que três coisas achas que temos em comum?",
+   "O que gostas em mim que talvez nunca me tenhas dito?",
+   "Completa a frase: «Gostava de ter alguém com quem partilhar…»",
+   "Conta-me um problema que tens e pede-me um conselho.",
+   "Qual foi a melhor parte da tua semana?",
+   "O que estás ansioso por fazer, e o que estás a temer?",
+   "O que andas a adiar há tempo e continuas sem fazer?"
   ]
  }
 ]
