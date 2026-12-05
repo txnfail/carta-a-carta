@@ -1,4 +1,4 @@
-// Guarda em ilustracoes/ as imagens de um lote descarregado do Gemini: node guardar-lote.mjs ~/Downloads/cac-lote-N.json
+// Guarda em ilustracoes/ as imagens de um lote descarregado do Gemini: node gemini/guardar-lote.mjs ~/Downloads/cac-lote-N.json
 import {readFileSync, writeFileSync, mkdirSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 mkdirSync('ilustracoes',{recursive:true});
