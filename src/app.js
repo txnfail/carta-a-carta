@@ -52,7 +52,7 @@ function mostrar(c,tipo){
   if(c.minha){$('numero').textContent='+';$('de').textContent='TUA'}
   else{$('numero').textContent=c.id.split('-')[2].padStart(2,'0');$('de').textContent='DE '+n.p.length}
   $('texto').textContent=c.t;
-  $('postmark').classList.toggle('on',tipo==='rec');
+  carimbo(tipo==='rec'?'rec':null);
   $('dica').textContent=tipo==='rec'?'Responde no WhatsApp. Depois devolve uma carta.':'Responde com uma história, não com uma palavra.';
 }
 function virarPara(fn){
@@ -80,10 +80,18 @@ function registar(c,tipo){
   corr.unshift({id:c.id,t:c.t,tipo,d:Date.now()});
   guardar();historico();
 }
+// carimbo no postal: 'rec' (Recebida), 'env' (Enviada) ou null para tirar
+function carimbo(t){
+  const p=$('postmark');p.className='postmark';
+  if(!t)return;
+  $('carimbo').textContent=t==='rec'?'RECEBIDA':'ENVIADA';
+  void p.offsetWidth; // recomeça a animação
+  p.className='postmark on '+t;
+}
 function marcarEnviada(msg){
   registar(atual,'env');
   $('ok').textContent=msg;
-  atual.recebida=true;atual.enviada=true;$('aviso').textContent='Carta enviada';estado();
+  atual.recebida=true;atual.enviada=true;$('aviso').textContent='Carta enviada';carimbo('env');estado();
 }
 function idRecebida(){
   const m=location.pathname.match(/\/c\/(\d)-0*(\d+)(\.html)?\/?$/);

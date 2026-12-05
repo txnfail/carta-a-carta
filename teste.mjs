@@ -55,7 +55,8 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   await p.waitForTimeout(700);await p.evaluate(()=>document.fonts.ready);
   const fora=await p.evaluate(ps=>ps.filter(t=>{
     texto.textContent=t;
-    return corpo.scrollHeight>corpo.clientHeight||texto.scrollWidth>texto.clientWidth;
+    const c=getComputedStyle(corpo),livre=corpo.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);
+    return texto.offsetHeight>livre||texto.scrollWidth>texto.clientWidth;
   }),NIVEIS.flatMap(n=>n.p));
   assert.deepEqual(fora,[],'não cabem no postal');
   await p.evaluate(t=>{texto.textContent=t},primeira);
@@ -76,10 +77,14 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   assert.deepEqual(await guardado(p,'cac-usadas'),[`c-${id[1]}-${+id[2]}`]);
   assert.equal(await txt('historico'),'Enviada'+enviada);
   assert(await p.locator('#enviar').isHidden());
+  assert.equal(await txt('carimbo'),'ENVIADA');
+  assert(await p.locator('#postmark.on').isVisible());
+  await p.waitForTimeout(400);await p.screenshot({path:`teste-${viewport.width}-enviada.png`});
 
   // abrir uma carta recebida (página própria e link antigo)
   await p.goto(BASE+'/c/3-40');
   await p.waitForSelector('#postmark.on');
+  assert.equal(await txt('carimbo'),'RECEBIDA');
   assert.equal(await txt('texto'),NIVEIS[2].p[39]);
   assert.equal(await txt('aviso'),'Recebeste uma pergunta');
   assert((await guardado(p,'cac-usadas')).includes('c-3-40'));
