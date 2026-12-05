@@ -40,32 +40,19 @@
     </div>
     <p class="legenda mono"><b>Fig. 1 —</b> <span id="legenda">Carta do topo do baralho.</span></p>
     <div class="acoes">
-      <a class="btn verde" id="enviar" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a>
+      <a class="btn principal" id="enviar" href="#" target="_blank" rel="noopener" hidden>Enviar</a>
       <button class="btn principal" id="tirar">Tirar carta</button>
       <button class="btn" id="passar" disabled>Passar esta</button>
-      <button class="btn" id="imagem" disabled>Imagem da carta</button>
       <button class="btn" id="copiar" disabled>Copiar texto</button>
     </div>
     <p class="ok mono" id="ok" aria-live="polite"></p>
   </section>
 
-  <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Imagem da carta">
-    <div class="ovc">
-      <img id="ovImg" alt="Imagem da carta para partilhar">
-      <p>Mantém o dedo na imagem para a copiar, guardar ou partilhar. No WhatsApp, cola-a na conversa e envia também o link, para a outra pessoa poder abrir a carta.</p>
-      <div class="acoes">
-        <button class="btn principal" id="copImg">Copiar imagem</button>
-        <button class="btn" id="fechar">Fechar</button>
-      </div>
-      <p class="ok mono" id="ovOk" aria-live="polite"></p>
-    </div>
-  </div>
-
   <aside class="margem">
     <section>
       <h3>1. Como se joga</h3>
       <ol>
-        <li>Tira uma carta e envia-a por WhatsApp. A mensagem leva a pergunta e um link para esta página.</li>
+        <li>Tira uma carta e carrega em Enviar. Segue a imagem da carta, a pergunta e um link.</li>
         <li>Quem recebe abre o link, vê a mesma carta e responde no WhatsApp, com tempo e com uma história.</li>
         <li>Depois tira uma carta nova e devolve-a. E assim, carta a carta.</li>
         <li>Quem não quiser responder pode pedir outra, sem explicar porquê.</li>
@@ -77,11 +64,11 @@
       <input class="campo" id="nome" placeholder="Zé" autocomplete="off">
       <label for="numeroTel">Número de WhatsApp da outra pessoa (opcional)</label>
       <input class="campo" id="numeroTel" inputmode="tel" placeholder="351 912 345 678" autocomplete="off">
-      <p style="margin-top:8px">Com o número, a mensagem abre já na conversa certa. Sem número, escolhes o contacto no WhatsApp.</p>
+      <p style="margin-top:8px">Só é usado quando o telemóvel não consegue partilhar a imagem: nesse caso a mensagem abre já na conversa certa.</p>
     </section>
     <section>
       <h3>3. As tuas perguntas</h3>
-      <p>Junta perguntas tuas ao baralho. Ficam neste navegador e seguem por extenso na mensagem.</p>
+      <p>Junta perguntas tuas ao baralho. Ficam neste navegador e seguem por extenso na mensagem, sem imagem.</p>
       <textarea class="campo" id="nova" placeholder="Escreve uma pergunta…"></textarea>
       <div class="linha2">
         <select class="campo" id="novaNivel"></select>
