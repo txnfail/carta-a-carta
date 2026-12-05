@@ -57,6 +57,6 @@ export function previa(n,i,texto=n.p[i]){
   x.fillStyle=n.cor;x.fillRect(E+56,70,96,6);
   pergunta(x,texto,E+56,110,W-E-112,H-220,56,30);
   x.fillStyle=INK;x.font=SLAB(30);x.fillText('Carta a carta',E+56,H-48);
-  x.fillStyle='#6B6358';x.font=MONO(22);x.textAlign='right';x.fillText('7LET.COM',W-56,H-50);
+  x.fillStyle='#6B6358';x.font=MONO(22);x.textAlign='right';x.fillText('CARTA-A-CARTA.WEB.APP',W-56,H-50);
   return moldura(cv,x);
 }

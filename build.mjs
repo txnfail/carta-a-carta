@@ -2,7 +2,7 @@
 import {readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync} from 'node:fs';
 import {previa} from './desenho.mjs';
 
-const SITE='https://7let.com';
+const SITE='https://carta-a-carta.web.app';
 const NIVEIS=JSON.parse(readFileSync('data/perguntas.json','utf8'));
 const modelo=readFileSync('src/index.html','utf8');
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');

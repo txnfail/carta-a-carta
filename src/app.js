@@ -1,4 +1,4 @@
-const SITE='https://7let.com';
+const SITE='https://carta-a-carta.web.app';
 // c-1-7 -> 1-07, como nos ficheiros gerados pelo build
 const pag=id=>{const [,n,i]=id.split('-');return n+'-'+i.padStart(2,'0')};
 const MIX={id:0,nome:'Misturar'};

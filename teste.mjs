@@ -23,8 +23,8 @@ for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39]]){
   const og=p=>h.match(new RegExp(`<meta property="og:${p}" content="([^"]*)"`))?.[1];
   assert.equal(og('description'),NIVEIS[n].p[i].replace(/&/g,'&amp;'));
   assert.equal(og('title'),`Carta a carta · ${NIVEIS[n].nome} ${k.slice(2)}`);
-  assert.equal(og('url'),`https://7let.com/c/${k}`);
-  assert.equal(og('image'),`https://7let.com/og/c-${k}.png`);
+  assert.equal(og('url'),`https://carta-a-carta.web.app/c/${k}`);
+  assert.equal(og('image'),`https://carta-a-carta.web.app/og/c-${k}.png`);
   for(const [f,w,a] of [[`og/c-${k}.png`,1200,630]]){
     const b=readFileSync('dist/'+f); // IHDR: largura e altura
     assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[w,a],f);
@@ -71,7 +71,7 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   const [wa]=await Promise.all([p.waitForEvent('popup'),p.click('#enviar')]);
   const msg=new URL(wa.url()).searchParams.get('text');
   assert(msg.includes(`«${enviada}»`)&&msg.includes('(Zé)'),msg);
-  const id=msg.match(/https:\/\/7let\.com\/c\/(\d)-(\d\d)$/);assert(id,msg);
+  const id=msg.match(/https:\/\/carta-a-carta\.web\.app\/c\/(\d)-(\d\d)$/);assert(id,msg);
   await p.waitForFunction(()=>aviso.textContent==='Carta enviada');
   assert.deepEqual(await guardado(p,'cac-usadas'),[`c-${id[1]}-${+id[2]}`]);
   assert.equal(await txt('historico'),'Enviada'+enviada);
