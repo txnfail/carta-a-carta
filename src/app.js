@@ -64,7 +64,7 @@ function mostrar(c,tipo){
   $('cena').style.backgroundImage=il?`url(/ilustracoes/c-${pag(c.id)}.webp)`:'';
   $('gravura').innerHTML=n.gravura.map(d=>`<path d="${d}"/>`).join('');
   $('corpo').style.setProperty('--cor',['','var(--ocre)','var(--verde)','var(--vermelho)','var(--azul)'][n.id]);
-  $('nivelNome').textContent=n.nome+(c.minha?' · tua':'');
+  $('nivelNome').textContent=n.nome+(c.minha?' · tua':'');$('corpo').dataset.nivel=n.nome;
   if(c.minha){$('numero').textContent='+';$('de').textContent='TUA'}
   else{$('numero').textContent=c.id.split('-')[2].padStart(2,'0');$('de').textContent='DE '+n.p.length}
   $('texto').textContent=c.t;

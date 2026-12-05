@@ -62,7 +62,10 @@ button{cursor:pointer}
 /* com ilustração: a imagem enche a cena; o selo assenta no terço direito, que é papel liso */
 .cena.il{height:auto;aspect-ratio:16/9;background:#F2EBDD center/cover no-repeat}
 .cena.il::before,.cena.il svg.gravura{display:none}
-.cena.il .rotulo{background:#F2EBDD;color:#1F1B16;padding:2px 6px}
+/* com ilustração o rótulo sai da imagem e vai para o papel, a seguir ao traço do nível */
+.cena.il .rotulo{display:none}
+.cena.il~.corpo::before{top:18px}
+.cena.il~.corpo::after{content:attr(data-nivel);position:absolute;left:calc(clamp(20px,6%,36px) + 56px);top:11px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cinza)}
 .cena .rotulo{position:absolute;left:18px;top:14px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .selo{position:absolute;right:16px;top:14px;width:81px;height:99px;background:#FBF7EE;padding:6px;
   /* miolo inteiro + furos de 9 em 9 px só na margem (81 e 99 são múltiplos de 9) */

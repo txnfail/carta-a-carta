@@ -53,9 +53,9 @@ function moldura(cv,x){x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(2,2,cv.width
 export function postal(n,i,il=null){
   const W=1000,H=1400,[cv,x]=tela(W,H);
   let SH=440;
+  // com ilustração, o nome do nível vai para o papel, a seguir ao traço, para não tapar o desenho
   if(il){SH=Math.round(W*il.height/il.width);x.drawImage(il,0,0,W,SH);
-    x.fillStyle='#F2EBDD';x.font=MONO(26);const r=n.nome.toUpperCase(),w=x.measureText(r).width;
-    x.fillRect(36,34,w+24,48);x.fillStyle=INK;x.fillText(r,48,68)}
+    x.fillStyle='#6B6358';x.font=MONO(26);x.fillText(n.nome.toUpperCase(),192,SH+68)}
   else cena(x,n,W,SH,SH*.9/120);
   selo(x,n,i+1,W-48-90,40+108,1);
   x.fillStyle=n.cor;x.fillRect(72,SH+56,96,6);
