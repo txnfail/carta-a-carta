@@ -1,10 +1,11 @@
 // Testes de ponta a ponta sobre dist/ (corre `npm run build` antes). Uso: npm test
 import {chromium} from 'playwright';
+import {loadImage} from '@napi-rs/canvas';
 import {createServer} from 'node:http';
 import {readFileSync, existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
-const TIPOS={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',png:'image/png'};
+const TIPOS={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',png:'image/png',jpg:'image/jpeg',webp:'image/webp'};
 // como o GitHub Pages: /c/1-07 serve c/1-07.html
 const srv=createServer((req,res)=>{
   let f='dist'+new URL(req.url,'http://x').pathname;
@@ -18,16 +19,16 @@ const NIVEIS=JSON.parse(readFileSync('data/perguntas.json','utf8'));
 const guardado=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),k);
 
 // 1. Meta tags OG e imagens geradas
-for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39]]){
+for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39],['3-27',2,26]]){
   const h=readFileSync(`dist/c/${k}.html`,'utf8');
   const og=p=>h.match(new RegExp(`<meta property="og:${p}" content="([^"]*)"`))?.[1];
   assert.equal(og('description'),NIVEIS[n].p[i].replace(/&/g,'&amp;'));
   assert.equal(og('title'),`Carta a carta · ${NIVEIS[n].nome} ${k.slice(2)}`);
   assert.equal(og('url'),`https://carta-a-carta.web.app/c/${k}`);
-  assert.equal(og('image'),`https://carta-a-carta.web.app/og/c-${k}.png`);
-  for(const [f,w,a] of [[`og/c-${k}.png`,1200,630]]){
-    const b=readFileSync('dist/'+f); // IHDR: largura e altura
-    assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[w,a],f);
+  assert.equal(og('image'),`https://carta-a-carta.web.app/og/c-${k}.jpg`);
+  for(const [f,w,a] of [[`og/c-${k}.jpg`,1200,630]]){
+    const b=readFileSync('dist/'+f),im=await loadImage(b);
+    assert.deepEqual([im.width,im.height],[w,a],f);
     assert(b.length<300_000,f+' pesa demais para a pré-visualização do WhatsApp');
   }
 }
@@ -53,6 +54,8 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
 
   // todas as perguntas cabem no postal
   await p.waitForTimeout(700);await p.evaluate(()=>document.fonts.ready);
+  // com a cena ilustrada, que é a mais alta
+  await p.evaluate(()=>cena.classList.add('il'));
   const fora=await p.evaluate(ps=>ps.filter(t=>{
     texto.textContent=t;
     const c=getComputedStyle(corpo),livre=corpo.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);
@@ -89,6 +92,10 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   assert.equal(await txt('aviso'),'Recebeste uma pergunta');
   assert((await guardado(p,'cac-usadas')).includes('c-3-40'));
   assert((await txt('historico')).startsWith('Recebida'+NIVEIS[2].p[39]));
+  // carta com ilustração
+  await p.goto(BASE+'/c/3-27');await p.waitForSelector('#postmark.on');
+  assert.match(await p.evaluate(()=>cena.style.backgroundImage),/ilustracoes\/c-3-27\.webp/);
+  assert.equal(await p.evaluate(()=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.width);i.onerror=()=>r(0);i.src='/ilustracoes/c-3-27.webp'})),1200);
   await p.goto(BASE+'/#c-1-7');
   await p.waitForSelector('#postmark.on');
   assert.equal(await txt('texto'),NIVEIS[0].p[6]);

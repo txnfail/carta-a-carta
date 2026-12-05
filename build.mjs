@@ -1,5 +1,6 @@
 // Gera o site estático em dist/: página principal, uma página por carta e a pré-visualização de cada uma.
-import {readFileSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, cpSync, readdirSync} from 'node:fs';
+import {loadImage} from '@napi-rs/canvas';
 import {createHash} from 'node:crypto';
 import {previa} from './desenho.mjs';
 
@@ -19,7 +20,7 @@ function pagina(titulo,desc,url,img){
 <meta property="og:description" content="${d}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${img}">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">`);
@@ -27,19 +28,23 @@ function pagina(titulo,desc,url,img){
 
 rmSync('dist',{recursive:true,force:true});
 for(const d of ['c','og'])mkdirSync('dist/'+d,{recursive:true});
+cpSync('ilustracoes','dist/ilustracoes',{recursive:true});
+// ids das cartas com ilustração (c-1-9), para a página saber quais tem
+const ILUSTRADAS=readdirSync('ilustracoes').map(f=>f.replace(/^c-(\d)-0?(\d+)\.webp$/,'c-$1-$2'));
 // nome com impressão digital: uma versão nova nunca fica presa na cache do telemóvel
 const ficheiro=(ext,txt)=>{const f=`app.${createHash('sha1').update(txt).digest('hex').slice(0,8)}.${ext}`;writeFileSync('dist/'+f,txt);return '/'+f};
 const css=ficheiro('css',readFileSync('src/app.css','utf8'));
-const js=ficheiro('js',`const NIVEIS=${JSON.stringify(NIVEIS)};\n`+readFileSync('src/app.js','utf8'));
+const js=ficheiro('js',`const NIVEIS=${JSON.stringify(NIVEIS)};\nconst ILUSTRADAS=new Set(${JSON.stringify(ILUSTRADAS)});\n`+readFileSync('src/app.js','utf8'));
 const modelo=readFileSync('src/index.html','utf8').replace('/app.css',css).replace('/app.js',js);
 
 const lema='Perguntas para trocar à distância, uma carta de cada vez.';
-writeFileSync('dist/og/capa.png',previa(NIVEIS[1],null,lema));
-writeFileSync('dist/index.html',pagina('Carta a carta',lema,SITE+'/',SITE+'/og/capa.png'));
+writeFileSync('dist/og/capa.jpg',previa(NIVEIS[1],null,lema));
+writeFileSync('dist/index.html',pagina('Carta a carta',lema,SITE+'/',SITE+'/og/capa.jpg'));
 
-for(const n of NIVEIS)n.p.forEach((t,i)=>{
+for(const n of NIVEIS)for(const [i,t] of n.p.entries()){
   const k=`${n.id}-${String(i+1).padStart(2,'0')}`; // c-1-7 sai em /c/1-07
-  writeFileSync(`dist/og/c-${k}.png`,previa(n,i));
-  writeFileSync(`dist/c/${k}.html`,pagina(`Carta a carta · ${n.nome} ${k.slice(2)}`,t,`${SITE}/c/${k}`,`${SITE}/og/c-${k}.png`));
-});
-console.log(`dist/: ${NIVEIS.reduce((s,n)=>s+n.p.length,0)} cartas`);
+  const f=`ilustracoes/c-${k}.webp`;
+  writeFileSync(`dist/og/c-${k}.jpg`,previa(n,i,t,existsSync(f)?await loadImage(f):null));
+  writeFileSync(`dist/c/${k}.html`,pagina(`Carta a carta · ${n.nome} ${k.slice(2)}`,t,`${SITE}/c/${k}`,`${SITE}/og/c-${k}.jpg`));
+}
+console.log(`dist/: ${NIVEIS.reduce((s,n)=>s+n.p.length,0)} cartas, ${ILUSTRADAS.length} com ilustração`);

@@ -46,6 +46,9 @@ function linkWA(c){
 function mostrar(c,tipo){
   const n=nivelDe(c.n);
   $('cena').className='cena '+n.classe;
+  const il=!c.minha&&ILUSTRADAS.has(c.id);
+  $('cena').classList.toggle('il',il);
+  $('cena').style.backgroundImage=il?`url(/ilustracoes/c-${pag(c.id)}.webp)`:'';
   $('gravura').innerHTML=n.gravura.map(d=>`<path d="${d}"/>`).join('');
   $('corpo').style.setProperty('--cor',n.id===1?'var(--ocre)':n.id===2?'var(--verde)':'var(--vermelho)');
   $('nivelNome').textContent=n.nome+(c.minha?' · tua':'');
