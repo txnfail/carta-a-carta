@@ -1,6 +1,6 @@
-// Gera o site estático em dist/: página principal, uma página por carta e as imagens.
+// Gera o site estático em dist/: página principal, uma página por carta e a pré-visualização de cada uma.
 import {readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync} from 'node:fs';
-import {postal, previa} from './desenho.mjs';
+import {previa} from './desenho.mjs';
 
 const SITE='https://7let.com';
 const NIVEIS=JSON.parse(readFileSync('data/perguntas.json','utf8'));
@@ -26,7 +26,7 @@ function pagina(titulo,desc,url,img){
 }
 
 rmSync('dist',{recursive:true,force:true});
-for(const d of ['c','cartas','og'])mkdirSync('dist/'+d,{recursive:true});
+for(const d of ['c','og'])mkdirSync('dist/'+d,{recursive:true});
 copyFileSync('src/app.css','dist/app.css');
 writeFileSync('dist/app.js',`const NIVEIS=${JSON.stringify(NIVEIS)};\n`+readFileSync('src/app.js','utf8'));
 
@@ -36,7 +36,6 @@ writeFileSync('dist/index.html',pagina('Carta a carta',lema,SITE+'/',SITE+'/og/c
 
 for(const n of NIVEIS)n.p.forEach((t,i)=>{
   const k=`${n.id}-${String(i+1).padStart(2,'0')}`; // c-1-7 sai em /c/1-07
-  writeFileSync(`dist/cartas/c-${k}.png`,postal(n,i));
   writeFileSync(`dist/og/c-${k}.png`,previa(n,i));
   writeFileSync(`dist/c/${k}.html`,pagina(`Carta a carta · ${n.nome} ${k.slice(2)}`,t,`${SITE}/c/${k}`,`${SITE}/og/c-${k}.png`));
 });

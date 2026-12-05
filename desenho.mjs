@@ -1,4 +1,4 @@
-// Desenho do postal em canvas, o mesmo da página. Usado só no build.
+// Pré-visualização de link de cada carta, em canvas, com o desenho do postal da página. Usado só no build.
 import {createCanvas, GlobalFonts, Path2D} from '@napi-rs/canvas';
 import assert from 'node:assert';
 
@@ -49,18 +49,6 @@ function pergunta(x,t,esq,topo,maxW,maxH,fs,min){
 function tela(W,H){const cv=createCanvas(W,H),x=cv.getContext('2d');x.fillStyle=PAP;x.fillRect(0,0,W,H);return [cv,x]}
 function moldura(cv,x){x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(2,2,cv.width-4,cv.height-4);return cv.toBuffer('image/png')}
 
-// postal 1000×1400, para partilhar
-export function postal(n,i){
-  const W=1000,H=1400,SH=440,[cv,x]=tela(W,H);
-  cena(x,n,W,SH,SH*.9/120);
-  selo(x,n,i+1,W-48-90,40+108,1);
-  x.fillStyle=n.cor;x.fillRect(72,SH+70,96,6);
-  pergunta(x,n.p[i],72,SH+120,W-144,H-SH-300,72,36);
-  x.strokeStyle='#CFC3AC';x.lineWidth=2;x.setLineDash([10,8]);x.beginPath();x.moveTo(0,H-120);x.lineTo(W,H-120);x.stroke();x.setLineDash([]);
-  x.fillStyle='#6B6358';x.font=MONO(22);x.fillText('Responde com uma história, não com uma palavra.',72,H-58);
-  x.fillStyle=INK;x.font=SLAB(34);x.textAlign='right';x.fillText('Carta a carta',W-72,H-56);
-  return moldura(cv,x);
-}
 // pré-visualização de link 1200×630; sem i, é a capa do site
 export function previa(n,i,texto=n.p[i]){
   const W=1200,H=630,E=480,[cv,x]=tela(W,H);

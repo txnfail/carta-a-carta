@@ -7,7 +7,7 @@ let minhas=store.get('cac-minhas',[]);
 let nivel=store.get('cac-nivel',0);
 let usadas=new Set(store.get('cac-usadas',[]));
 let corr=store.get('cac-corr',[]);
-let baralho=[],atual=null,ficheiro=null;
+let baralho=[],atual=null;
 const $=id=>document.getElementById(id);
 const nivelDe=id=>NIVEIS.find(n=>n.id===id);
 
@@ -63,11 +63,7 @@ function virarPara(fn){
 function tirar(){
   if(!baralho.length)return;
   virarPara(()=>{
-    const c=atual=baralho.pop();
-    // a imagem fica pronta antes do toque em Enviar: o share tem de correr dentro do gesto
-    ficheiro=null;
-    if(!c.minha)fetch(`/cartas/c-${pag(c.id)}.png`).then(r=>r.ok?r.blob():null)
-      .then(b=>{if(b&&atual===c)ficheiro=new File([b],`carta-${pag(c.id)}.png`,{type:'image/png'})}).catch(()=>{});
+    atual=baralho.pop();
     mostrar(atual,'nova');
     $('aviso').textContent='A tua carta para enviar';
     $('legenda').textContent=`Carta tirada. Restam ${baralho.length} neste nível.`;
@@ -144,16 +140,8 @@ $('juntar').onclick=()=>{
 });
 $('tirar').onclick=tirar;$('passar').onclick=passar;
 $('pilha').addEventListener('click',()=>{if(!atual||atual.recebida||!$('carta').classList.contains('virada'))tirar()});
-$('enviar').addEventListener('click',e=>{
-  const dados={files:[ficheiro],text:mensagem(atual)};
-  if(ficheiro&&navigator.canShare?.(dados)){
-    e.preventDefault();
-    navigator.share(dados).then(()=>marcarEnviada('Enviada. Agora é esperar pela resposta.'),err=>{
-      if(err.name==='AbortError')return; // desistiu: a carta continua por enviar
-      window.open($('enviar').href,'_blank','noopener');marcarEnviada('Enviada. Agora é esperar pela resposta.');
-    });
-  }else setTimeout(()=>marcarEnviada('Enviada. Agora é esperar pela resposta.'),0); // segue o link wa.me
-});
+// o link wa.me abre noutro separador; a carta fica logo como enviada
+$('enviar').addEventListener('click',()=>setTimeout(()=>marcarEnviada('Enviada. Agora é esperar pela resposta.'),0));
 $('copiar').onclick=async()=>{
   if(!atual)return;
   try{await navigator.clipboard.writeText(mensagem(atual));marcarEnviada('Mensagem copiada. Cola-a no WhatsApp.')}

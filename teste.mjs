@@ -25,7 +25,7 @@ for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39]]){
   assert.equal(og('title'),`Carta a carta · ${NIVEIS[n].nome} ${k.slice(2)}`);
   assert.equal(og('url'),`https://7let.com/c/${k}`);
   assert.equal(og('image'),`https://7let.com/og/c-${k}.png`);
-  for(const [f,w,a] of [[`og/c-${k}.png`,1200,630],[`cartas/c-${k}.png`,1000,1400]]){
+  for(const [f,w,a] of [[`og/c-${k}.png`,1200,630]]){
     const b=readFileSync('dist/'+f); // IHDR: largura e altura
     assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[w,a],f);
     assert(b.length<300_000,f+' pesa demais para a pré-visualização do WhatsApp');
@@ -77,17 +77,6 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   assert.equal(await txt('historico'),'Enviada'+enviada);
   assert(await p.locator('#enviar').isHidden());
 
-  // enviar com a Web Share API (simulada)
-  await p.evaluate(()=>{navigator.canShare=d=>d.files?.[0]?.type==='image/png';navigator.share=async d=>{window.partilha=d}});
-  await p.click('#tirar');
-  await p.waitForFunction(()=>aviso.textContent==='A tua carta para enviar');
-  await p.waitForTimeout(300); // a imagem chega em segundo plano
-  await p.click('#enviar');
-  await p.waitForFunction(()=>aviso.textContent==='Carta enviada');
-  const part=await p.evaluate(()=>({nome:partilha.files[0].name,tam:partilha.files[0].size,text:partilha.text}));
-  assert.match(part.nome,/^carta-\d-\d\d\.png$/);assert(part.tam>10_000);
-  assert.match(part.text,/https:\/\/7let\.com\/c\/\d-\d\d$/);
-
   // abrir uma carta recebida (página própria e link antigo)
   await p.goto(BASE+'/c/3-40');
   await p.waitForSelector('#postmark.on');
@@ -120,7 +109,7 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'scroll horizontal');
   assert.deepEqual(erros,[]);
   await p.goto(BASE+'/c/2-18');await p.waitForSelector('#postmark.on');await p.waitForTimeout(900);
-  await p.screenshot({path:`dist/teste-${viewport.width}.png`});
+  await p.screenshot({path:`teste-${viewport.width}.png`});
   await ctx.close();
   console.log('ok',nome);
 }
