@@ -2,7 +2,7 @@
 import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, cpSync, readdirSync} from 'node:fs';
 import {loadImage} from '@napi-rs/canvas';
 import {createHash} from 'node:crypto';
-import {previa} from './desenho.mjs';
+import {previa, postal} from './desenho.mjs';
 
 const SITE='https://carta-a-carta.web.app';
 const NIVEIS=JSON.parse(readFileSync('data/perguntas.json','utf8'));
@@ -27,7 +27,7 @@ function pagina(titulo,desc,url,img){
 }
 
 rmSync('dist',{recursive:true,force:true});
-for(const d of ['c','og'])mkdirSync('dist/'+d,{recursive:true});
+for(const d of ['c','og','cartas'])mkdirSync('dist/'+d,{recursive:true});
 cpSync('ilustracoes','dist/ilustracoes',{recursive:true});
 // ids das cartas com ilustração (c-1-9), para a página saber quais tem
 const ILUSTRADAS=readdirSync('ilustracoes').map(f=>f.replace(/^c-(\d)-0?(\d+)\.webp$/,'c-$1-$2'));
@@ -44,7 +44,9 @@ writeFileSync('dist/index.html',pagina('Carta a carta',lema,SITE+'/',SITE+'/og/c
 for(const n of NIVEIS)for(const [i,t] of n.p.entries()){
   const k=`${n.id}-${String(i+1).padStart(2,'0')}`; // c-1-7 sai em /c/1-07
   const f=`ilustracoes/c-${k}.webp`;
-  writeFileSync(`dist/og/c-${k}.jpg`,previa(n,i,t,existsSync(f)?await loadImage(f):null));
+  const il=existsSync(f)?await loadImage(f):null;
+  writeFileSync(`dist/og/c-${k}.jpg`,previa(n,i,t,il));
+  writeFileSync(`dist/cartas/c-${k}.jpg`,postal(n,i,il));
   writeFileSync(`dist/c/${k}.html`,pagina(`Carta a carta · ${n.nome} ${k.slice(2)}`,t,`${SITE}/c/${k}`,`${SITE}/og/c-${k}.jpg`));
 }
 console.log(`dist/: ${NIVEIS.reduce((s,n)=>s+n.p.length,0)} cartas, ${ILUSTRADAS.length} com ilustração`);

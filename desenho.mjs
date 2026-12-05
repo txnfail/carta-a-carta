@@ -1,4 +1,4 @@
-// Pré-visualização de link de cada carta, em canvas, com o desenho do postal da página. Usado só no build.
+// Postal em retrato e pré-visualização de link de cada carta, em canvas, com o desenho do postal da página. Usado só no build.
 import {createCanvas, GlobalFonts, Path2D} from '@napi-rs/canvas';
 import assert from 'node:assert';
 
@@ -48,6 +48,23 @@ function pergunta(x,t,esq,topo,maxW,maxH,fs,min){
 }
 function tela(W,H){const cv=createCanvas(W,H),x=cv.getContext('2d');x.fillStyle=PAP;x.fillRect(0,0,W,H);return [cv,x]}
 function moldura(cv,x){x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(2,2,cv.width-4,cv.height-4);return cv.toBuffer('image/jpeg',88)}
+
+// postal em retrato 1000×1400, para enviar a carta como fotografia
+export function postal(n,i,il=null){
+  const W=1000,H=1400,[cv,x]=tela(W,H);
+  let SH=440;
+  if(il){SH=Math.round(W*il.height/il.width);x.drawImage(il,0,0,W,SH);
+    x.fillStyle='#F2EBDD';x.font=MONO(26);const r=n.nome.toUpperCase(),w=x.measureText(r).width;
+    x.fillRect(36,34,w+24,48);x.fillStyle=INK;x.fillText(r,48,68)}
+  else cena(x,n,W,SH,SH*.9/120);
+  selo(x,n,i+1,W-48-90,40+108,1);
+  x.fillStyle=n.cor;x.fillRect(72,SH+56,96,6);
+  pergunta(x,n.p[i],72,SH+90,W-144,H-SH-240,72,36);
+  x.strokeStyle='#CFC3AC';x.lineWidth=2;x.setLineDash([10,8]);x.beginPath();x.moveTo(0,H-120);x.lineTo(W,H-120);x.stroke();x.setLineDash([]);
+  x.fillStyle='#6B6358';x.font=MONO(22);x.textAlign='left';x.fillText('Responde com uma história, não com uma palavra.',72,H-58);
+  x.fillStyle=INK;x.font=SLAB(34);x.textAlign='right';x.fillText('Carta a carta',W-72,H-56);
+  return moldura(cv,x);
+}
 
 // pré-visualização de link 1200×630; sem i, é a capa do site
 export function previa(n,i,texto=n.p[i],il=null){

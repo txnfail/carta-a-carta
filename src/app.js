@@ -7,7 +7,9 @@ let minhas=store.get('cac-minhas',[]);
 let nivel=store.get('cac-nivel',0);
 let usadas=new Set(store.get('cac-usadas',[]));
 let corr=store.get('cac-corr',[]);
-let baralho=[],atual=null;
+let baralho=[],atual=null,imagem=null; // imagem: o postal da carta atual, pronto a partilhar
+// partilhar ficheiros (Web Share): no telemóvel, a carta segue como fotografia em retrato
+const PARTILHA=!!navigator.canShare?.({files:[new File([''],'t.jpg',{type:'image/jpeg'})]});
 const $=id=>document.getElementById(id);
 const nivelDe=id=>NIVEIS.find(n=>n.id===id);
 
@@ -29,7 +31,7 @@ function estado(){
   if(!baralho.length&&!atual)$('legenda').textContent='Já trocaram todas as cartas deste nível. Escolhe outro ou recomeça o baralho.';
   const pode=!!atual&&!atual.recebida;
   $('copiar').disabled=!pode;$('passar').disabled=!pode;
-  $('enviar').hidden=!pode;$('tirar').classList.toggle('principal',!pode);
+  $('enviar').hidden=!pode;$('enviarImg').hidden=!(pode&&imagem);$('tirar').classList.toggle('principal',!pode);
   if(pode)$('enviar').href=linkWA(atual);
 }
 function mensagem(c){
@@ -66,7 +68,10 @@ function virarPara(fn){
 function tirar(){
   if(!baralho.length)return;
   virarPara(()=>{
-    atual=baralho.pop();
+    const c=atual=baralho.pop();imagem=null;
+    // descarrega já o postal: o share tem de correr dentro do toque em Enviar imagem
+    if(PARTILHA&&!c.minha)fetch(`/cartas/c-${pag(c.id)}.jpg`).then(r=>r.ok?r.blob():null)
+      .then(b=>{if(b&&atual===c){imagem=new File([b],`carta-${pag(c.id)}.jpg`,{type:'image/jpeg'});estado()}}).catch(()=>{});
     mostrar(atual,'nova');
     $('aviso').textContent='A tua carta para enviar';
     $('legenda').textContent=`Carta tirada. Restam ${baralho.length} neste nível.`;
@@ -153,6 +158,12 @@ $('tirar').onclick=tirar;$('passar').onclick=passar;
 $('pilha').addEventListener('click',()=>{if(!atual||atual.recebida||!$('carta').classList.contains('virada'))tirar()});
 // o link wa.me abre noutro separador; a carta fica logo como enviada
 $('enviar').addEventListener('click',()=>setTimeout(()=>marcarEnviada('Enviada. Agora é esperar pela resposta.'),0));
+$('enviarImg').onclick=()=>{
+  if(!imagem||!atual)return;
+  navigator.share({files:[imagem],text:mensagem(atual)}).then(()=>marcarEnviada('Enviada. Agora é esperar pela resposta.'),err=>{
+    if(err.name!=='AbortError')$('ok').textContent='Não consegui partilhar a imagem. Usa o botão Enviar.'; // desistir não conta como enviada
+  });
+};
 $('copiar').onclick=async()=>{
   if(!atual)return;
   try{await navigator.clipboard.writeText(mensagem(atual));marcarEnviada('Mensagem copiada. Cola-a no WhatsApp.')}

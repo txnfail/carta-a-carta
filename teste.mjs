@@ -26,7 +26,7 @@ for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39],['3-27',2,26],['4
   assert.equal(og('title'),`Carta a carta · ${NIVEIS[n].nome} ${k.slice(2)}`);
   assert.equal(og('url'),`https://carta-a-carta.web.app/c/${k}`);
   assert.equal(og('image'),`https://carta-a-carta.web.app/og/c-${k}.jpg`);
-  for(const [f,w,a] of [[`og/c-${k}.jpg`,1200,630]]){
+  for(const [f,w,a] of [[`og/c-${k}.jpg`,1200,630],[`cartas/c-${k}.jpg`,1000,1400]]){
     const b=readFileSync('dist/'+f),im=await loadImage(b);
     assert.deepEqual([im.width,im.height],[w,a],f);
     assert(b.length<300_000,f+' pesa demais para a pré-visualização do WhatsApp');
@@ -38,6 +38,8 @@ const browser=await chromium.launch();
 for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador',{width:1280,height:800}]]){
   const ctx=await browser.newContext({viewport});
   await ctx.route('https://wa.me/**',r=>r.fulfill({body:'ok'}));
+  // telemóvel que partilha ficheiros: guarda o que lhe pedem para partilhar
+  await ctx.addInitScript(()=>{navigator.canShare=d=>d.files?.every(f=>f.type==='image/jpeg');navigator.share=async d=>{window.partilha=d}});
   const p=await ctx.newPage();
   const erros=[];p.on('pageerror',e=>erros.push(e));
   const txt=id=>p.locator('#'+id).textContent();
@@ -83,6 +85,15 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   assert.equal(await txt('carimbo'),'ENVIADA');
   assert(await p.locator('#postmark.on').isVisible());
   await p.waitForTimeout(400);await p.screenshot({path:`teste-${viewport.width}-enviada.png`});
+
+  // enviar a carta como imagem em retrato (Web Share com ficheiro)
+  await p.click('#tirar');
+  await p.waitForSelector('#enviarImg:not([hidden])');
+  await p.click('#enviarImg');
+  await p.waitForFunction(()=>aviso.textContent==='Carta enviada');
+  const part=await p.evaluate(()=>({nome:partilha.files[0].name,tam:partilha.files[0].size,text:partilha.text}));
+  assert.match(part.nome,/^carta-\d-\d\d\.jpg$/);assert(part.tam>20_000,'imagem vazia');
+  assert.match(part.text,/https:\/\/carta-a-carta\.web\.app\/c\/\d-\d\d$/);
 
   // abrir uma carta recebida (página própria e link antigo)
   await p.goto(BASE+'/c/3-40');
