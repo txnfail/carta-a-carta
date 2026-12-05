@@ -25,12 +25,11 @@ for(const [k,n,i] of [['1-07',0,6],['2-18',1,17],['3-40',2,39],['3-27',2,26],['4
   assert.equal(og('description'),NIVEIS[n].p[i].replace(/&/g,'&amp;'));
   assert.equal(og('title'),`Carta a carta · ${NIVEIS[n].nome} ${k.slice(2)}`);
   assert.equal(og('url'),`https://carta-a-carta.web.app/c/${k}`);
-  assert.equal(og('image'),`https://carta-a-carta.web.app/og/c-${k}.jpg`);
-  for(const [f,w,a] of [[`og/c-${k}.jpg`,1200,630],[`cartas/c-${k}.jpg`,1000,1400]]){
-    const b=readFileSync('dist/'+f),im=await loadImage(b);
-    assert.deepEqual([im.width,im.height],[w,a],f);
-    assert(b.length<300_000,f+' pesa demais para a pré-visualização do WhatsApp');
-  }
+  assert.equal(og('image'),`https://carta-a-carta.web.app/cartas/c-${k}.jpg`);
+  assert.equal(og('image:height'),'1400');
+  const f=`cartas/c-${k}.jpg`,b=readFileSync('dist/'+f),im=await loadImage(b);
+  assert.deepEqual([im.width,im.height],[1000,1400],f);
+  assert(b.length<300_000,f+' pesa demais para a pré-visualização do WhatsApp');
 }
 assert(!readFileSync('dist/'+readFileSync('dist/index.html','utf8').match(/app\.\w+\.js/)[0],'utf8').includes('claude.ai'),'URL do artefacto');
 
@@ -38,19 +37,19 @@ const browser=await chromium.launch();
 for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador',{width:1280,height:800}]]){
   const ctx=await browser.newContext({viewport});
   await ctx.route('https://wa.me/**',r=>r.fulfill({body:'ok'}));
-  // telemóvel que partilha ficheiros: guarda o que lhe pedem para partilhar
-  await ctx.addInitScript(()=>{navigator.canShare=d=>d.files?.every(f=>f.type==='image/jpeg');navigator.share=async d=>{window.partilha=d}});
   const p=await ctx.newPage();
   const erros=[];p.on('pageerror',e=>erros.push(e));
   const txt=id=>p.locator('#'+id).textContent();
 
   // tirar
   await p.goto(BASE+'/');
-  assert.equal(await p.locator('#niveis [aria-pressed=true]').textContent(),'Misturar');
+  assert.equal(await p.inputValue('#niveis'),'0');
+  assert.equal(await txt('percurso'),'Percurso: Quebra-gelo · 0 de 6, depois Quem és');
+  assert.equal(await txt('restam'),'47 DE 47 CARTAS');
   assert(await p.locator('#enviar').isHidden());
   await p.click('#tirar');
   await p.waitForSelector('#carta.virada');
-  const primeira=await txt('texto');assert(primeira);
+  const primeira=await txt('texto');assert(NIVEIS[0].p.includes(primeira),'o percurso começa no Quebra-gelo');
   assert.equal(await txt('enviar'),'Enviar');
   assert(await p.locator('#enviar.principal').isVisible());
 
@@ -83,17 +82,21 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   assert.equal(await txt('historico'),'Enviada'+enviada);
   assert(await p.locator('#enviar').isHidden());
   assert.equal(await txt('carimbo'),'ENVIADA');
+  assert.equal(await txt('percurso'),'Percurso: Quebra-gelo · 1 de 6, depois Quem és');
   assert(await p.locator('#postmark.on').isVisible());
   await p.waitForTimeout(400);await p.screenshot({path:`teste-${viewport.width}-enviada.png`});
 
-  // enviar a carta como imagem em retrato (Web Share com ficheiro)
-  await p.click('#tirar');
-  await p.waitForSelector('#enviarImg:not([hidden])');
-  await p.click('#enviarImg');
-  await p.waitForFunction(()=>aviso.textContent==='Carta enviada');
-  const part=await p.evaluate(()=>({nome:partilha.files[0].name,tam:partilha.files[0].size,text:partilha.text}));
-  assert.match(part.nome,/^carta-\d-\d\d\.jpg$/);assert(part.tam>20_000,'imagem vazia');
-  assert.match(part.text,/https:\/\/carta-a-carta\.web\.app\/c\/\d-\d\d$/);
+  // percurso: ao fim de 6 cartas trocadas no Quebra-gelo passa a Quem és
+  await p.evaluate(()=>localStorage.setItem('cac-usadas',JSON.stringify(['c-1-1','c-1-2','c-1-3','c-1-4','c-1-5','c-1-6'])));
+  await p.reload();
+  assert.equal(await txt('percurso'),'Percurso: Quem és · 0 de 6, depois Reflexões');
+  await p.click('#tirar');await p.waitForSelector('#carta.virada');
+  assert(NIVEIS[1].p.includes(await txt('texto')));
+  // escolher um nível à mão
+  await p.selectOption('#niveis','4');
+  assert.equal(await txt('percurso'),'');assert.equal(await txt('restam'),'7 DE 7 CARTAS');
+  await p.reload();assert.equal(await p.inputValue('#niveis'),'4');
+  await p.selectOption('#niveis','0');
 
   // abrir uma carta recebida (página própria e link antigo)
   await p.goto(BASE+'/c/3-40');
@@ -121,13 +124,15 @@ for(const [nome,viewport] of [['telemóvel',{width:390,height:844}],['computador
   await p.reload();
   assert.match(await txt('minhas'),/pergunta de teste/);
   assert.equal(await p.inputValue('#nome'),'Zé');
-  assert.match(await txt('restam'),/ DE 146 CARTAS$/);
+  // recebidas duas de Reflexões, o percurso salta para lá e nunca desce
+  assert.match(await txt('percurso'),/^Percurso: Reflexões · 2 de 6/);
+  assert.match(await txt('restam'),/ DE 45 CARTAS$/);
 
   // recomeçar
   await p.click('#recomecar');await p.click('#recomecar');
   assert.deepEqual(await guardado(p,'cac-usadas'),[]);
   assert.equal(await txt('historico'),'Ainda não trocaram nenhuma carta.');
-  assert.equal(await txt('restam'),'146 DE 146 CARTAS');
+  assert.equal(await txt('restam'),'47 DE 47 CARTAS');
 
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'scroll horizontal');
   assert.deepEqual(erros,[]);

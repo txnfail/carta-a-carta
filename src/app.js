@@ -1,15 +1,14 @@
 const SITE='https://carta-a-carta.web.app';
 // c-1-7 -> 1-07, como nos ficheiros gerados pelo build
 const pag=id=>{const [,n,i]=id.split('-');return n+'-'+i.padStart(2,'0')};
-const MIX={id:0,nome:'Misturar'};
+// Percurso: começa no Quebra-gelo e sobe de nível a cada POR_NIVEL cartas trocadas; nunca desce
+const POR_NIVEL=6;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let minhas=store.get('cac-minhas',[]);
 let nivel=store.get('cac-nivel',0);
 let usadas=new Set(store.get('cac-usadas',[]));
 let corr=store.get('cac-corr',[]);
-let baralho=[],atual=null,imagem=null; // imagem: o postal da carta atual, pronto a partilhar
-// partilhar ficheiros (Web Share): no telemóvel, a carta segue como fotografia em retrato
-const PARTILHA=!!navigator.canShare?.({files:[new File([''],'t.jpg',{type:'image/jpeg'})]});
+let baralho=[],atual=null;
 const $=id=>document.getElementById(id);
 const nivelDe=id=>NIVEIS.find(n=>n.id===id);
 
@@ -17,21 +16,33 @@ function todas(){
   return NIVEIS.flatMap(n=>n.p.map((t,i)=>({id:`c-${n.id}-${i+1}`,t,n:n.id})))
     .concat(minhas.map(m=>({id:m.id,t:m.t,n:m.n,minha:true})));
 }
+// nível do percurso: o mais alto já trocado, a subir enquanto esse estiver cumprido ou esgotado
+function passo(){
+  const doNivel=id=>todas().filter(c=>c.n===id);
+  let k=Math.max(0,...NIVEIS.map((n,i)=>doNivel(n.id).some(c=>usadas.has(c.id))?i:0));
+  for(;;k++){
+    const cs=doNivel(NIVEIS[k].id),feitas=cs.filter(c=>usadas.has(c.id)).length;
+    if(k===NIVEIS.length-1||(feitas<POR_NIVEL&&feitas<cs.length))return {n:NIVEIS[k],feitas,prox:NIVEIS[k+1]};
+  }
+}
+const nivelAtual=()=>nivel||passo().n.id;
 function guardar(){store.set('cac-usadas',[...usadas]);store.set('cac-corr',corr.slice(0,200))}
 function baralhar(){
-  baralho=todas().filter(c=>(nivel===0||c.n===nivel)&&!usadas.has(c.id));
+  const n=nivelAtual();
+  baralho=todas().filter(c=>c.n===n&&!usadas.has(c.id));
   for(let i=baralho.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[baralho[i],baralho[j]]=[baralho[j],baralho[i]]}
   estado();
 }
 function estado(){
-  const total=todas().filter(c=>nivel===0||c.n===nivel).length;
+  const total=todas().filter(c=>c.n===nivelAtual()).length;
+  if(nivel){$('percurso').textContent=''}else{const p=passo();$('percurso').textContent=p.prox?`Percurso: ${p.n.nome} · ${Math.min(p.feitas,POR_NIVEL)} de ${POR_NIVEL}, depois ${p.prox.nome}`:`Percurso: ${p.n.nome} · último nível`}
   $('restam').textContent=`${baralho.length} DE ${total} CARTAS`;
   $('tirar').textContent=atual?'Tirar outra':'Tirar carta';
   $('tirar').disabled=!baralho.length;
   if(!baralho.length&&!atual)$('legenda').textContent='Já trocaram todas as cartas deste nível. Escolhe outro ou recomeça o baralho.';
   const pode=!!atual&&!atual.recebida;
   $('copiar').disabled=!pode;$('passar').disabled=!pode;
-  $('enviar').hidden=!pode;$('enviarImg').hidden=!(pode&&imagem);$('tirar').classList.toggle('principal',!pode);
+  $('enviar').hidden=!pode;$('tirar').classList.toggle('principal',!pode);
   if(pode)$('enviar').href=linkWA(atual);
 }
 function mensagem(c){
@@ -68,10 +79,7 @@ function virarPara(fn){
 function tirar(){
   if(!baralho.length)return;
   virarPara(()=>{
-    const c=atual=baralho.pop();imagem=null;
-    // descarrega já o postal: o share tem de correr dentro do toque em Enviar imagem
-    if(PARTILHA&&!c.minha)fetch(`/cartas/c-${pag(c.id)}.jpg`).then(r=>r.ok?r.blob():null)
-      .then(b=>{if(b&&atual===c){imagem=new File([b],`carta-${pag(c.id)}.jpg`,{type:'image/jpeg'});estado()}}).catch(()=>{});
+    atual=baralho.pop();
     mostrar(atual,'nova');
     $('aviso').textContent='A tua carta para enviar';
     $('legenda').textContent=`Carta tirada. Restam ${baralho.length} neste nível.`;
@@ -87,6 +95,7 @@ function registar(c,tipo){
   corr=corr.filter(x=>!(x.id===c.id&&x.tipo===tipo));
   corr.unshift({id:c.id,t:c.t,tipo,d:Date.now()});
   guardar();historico();
+  if(!nivel)baralhar(); // pode ter subido de nível
 }
 // carimbo no postal: 'rec' (Recebida), 'env' (Enviada) ou null para tirar
 function carimbo(t){
@@ -137,13 +146,9 @@ function listaMinhas(){
     li.append(s,b);ul.append(li);
   });
 }
-function botoesNivel(){
-  $('niveis').innerHTML=[...NIVEIS,MIX].map(n=>`<button data-n="${n.id}" aria-pressed="${n.id===nivel}">${n.nome}</button>`).join('');
-}
-$('niveis').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  nivel=+b.dataset.n;store.set('cac-nivel',nivel);botoesNivel();baralhar();
-});
+$('niveis').innerHTML=[{id:0,nome:'Percurso'},...NIVEIS].map(n=>`<option value="${n.id}">${n.nome}</option>`).join('');
+$('niveis').value=nivel;
+$('niveis').onchange=e=>{nivel=+e.target.value;store.set('cac-nivel',nivel);baralhar()};
 $('novaNivel').innerHTML=NIVEIS.map(n=>`<option value="${n.id}">${n.nome}</option>`).join('');
 $('juntar').onclick=()=>{
   const t=$('nova').value.trim();if(!t)return;
@@ -158,12 +163,6 @@ $('tirar').onclick=tirar;$('passar').onclick=passar;
 $('pilha').addEventListener('click',()=>{if(!atual||atual.recebida||!$('carta').classList.contains('virada'))tirar()});
 // o link wa.me abre noutro separador; a carta fica logo como enviada
 $('enviar').addEventListener('click',()=>setTimeout(()=>marcarEnviada('Enviada. Agora é esperar pela resposta.'),0));
-$('enviarImg').onclick=()=>{
-  if(!imagem||!atual)return;
-  navigator.share({files:[imagem],text:mensagem(atual)}).then(()=>marcarEnviada('Enviada. Agora é esperar pela resposta.'),err=>{
-    if(err.name!=='AbortError')$('ok').textContent='Não consegui partilhar a imagem. Usa o botão Enviar.'; // desistir não conta como enviada
-  });
-};
 $('copiar').onclick=async()=>{
   if(!atual)return;
   try{await navigator.clipboard.writeText(mensagem(atual));marcarEnviada('Mensagem copiada. Cola-a no WhatsApp.')}
@@ -179,5 +178,5 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();tirar()}
 });
 window.addEventListener('hashchange',abrirRecebida);
-botoesNivel();listaMinhas();historico();baralhar();
+listaMinhas();historico();baralhar();
 if(idRecebida())abrirRecebida();

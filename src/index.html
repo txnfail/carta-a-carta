@@ -17,7 +17,7 @@
 
 <main class="mesa">
   <section aria-label="Baralho">
-    <div class="niveis" role="group" aria-label="Nível das perguntas" id="niveis"></div>
+    <div class="niveis"><label for="niveis" class="mono">Nível</label><select id="niveis"></select><p class="mono" id="percurso"></p></div>
     <p class="aviso" id="aviso" aria-live="polite"></p>
     <div class="pilha" id="pilha" title="Tirar carta">
       <div class="sob"></div><div class="sob"></div>
@@ -41,8 +41,6 @@
     <p class="legenda mono"><b>Fig. 1 —</b> <span id="legenda">Carta do topo do baralho.</span></p>
     <div class="acoes">
       <a class="btn principal" id="enviar" href="#" target="_blank" rel="noopener" hidden>Enviar</a>
-      <button class="btn" id="enviarImg" hidden>Enviar imagem</button>
-      <span class="quebra" aria-hidden="true"></span>
       <button class="btn principal" id="tirar">Tirar carta</button>
       <button class="btn" id="passar" disabled>Passar esta</button>
       <button class="btn" id="copiar" disabled>Copiar texto</button>
