@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--META-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Libre+Franklin:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<header class="topo">
+  <h1>Carta a carta</h1>
+  <p>Perguntas para trocar à distância. Tira uma carta, envia-a por WhatsApp e espera que te devolvam outra.</p>
+</header>
+
+<main class="mesa">
+  <section aria-label="Baralho">
+    <div class="niveis" role="group" aria-label="Nível das perguntas" id="niveis"></div>
+    <p class="aviso" id="aviso" aria-live="polite"></p>
+    <div class="pilha" id="pilha" title="Tirar carta">
+      <div class="sob"></div><div class="sob"></div>
+      <div class="carta" id="carta">
+        <div class="face costas"><div class="dentro">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="26" width="72" height="50"/><path d="M14 28l36 28 36-28"/><path d="M14 76l26-24M86 76L60 52"/></svg>
+          <b>Carta<br>a carta</b>
+          <span class="mono" id="restam"></span>
+        </div></div>
+        <div class="face frente">
+          <div class="cena" id="cena">
+            <span class="rotulo" id="nivelNome"></span>
+            <svg class="gravura" id="gravura" viewBox="0 0 160 120" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+            <div class="selo"><div><b id="numero"></b><span id="de"></span></div></div>
+          </div>
+          <div class="corpo" id="corpo"><h2 id="texto"></h2><div class="postmark" id="postmark">RECEBIDA<br>CARTA<br>A CARTA</div></div>
+          <div class="pe"><span id="dica">Responde com uma história, não com uma palavra.</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="legenda mono"><b>Fig. 1 —</b> <span id="legenda">Carta do topo do baralho.</span></p>
+    <div class="acoes">
+      <a class="btn verde" id="enviar" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a>
+      <button class="btn principal" id="tirar">Tirar carta</button>
+      <button class="btn" id="passar" disabled>Passar esta</button>
+      <button class="btn" id="imagem" disabled>Imagem da carta</button>
+      <button class="btn" id="copiar" disabled>Copiar texto</button>
+    </div>
+    <p class="ok mono" id="ok" aria-live="polite"></p>
+  </section>
+
+  <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Imagem da carta">
+    <div class="ovc">
+      <img id="ovImg" alt="Imagem da carta para partilhar">
+      <p>Mantém o dedo na imagem para a copiar, guardar ou partilhar. No WhatsApp, cola-a na conversa e envia também o link, para a outra pessoa poder abrir a carta.</p>
+      <div class="acoes">
+        <button class="btn principal" id="copImg">Copiar imagem</button>
+        <button class="btn" id="fechar">Fechar</button>
+      </div>
+      <p class="ok mono" id="ovOk" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <aside class="margem">
+    <section>
+      <h3>1. Como se joga</h3>
+      <ol>
+        <li>Tira uma carta e envia-a por WhatsApp. A mensagem leva a pergunta e um link para esta página.</li>
+        <li>Quem recebe abre o link, vê a mesma carta e responde no WhatsApp, com tempo e com uma história.</li>
+        <li>Depois tira uma carta nova e devolve-a. E assim, carta a carta.</li>
+        <li>Quem não quiser responder pode pedir outra, sem explicar porquê.</li>
+      </ol>
+    </section>
+    <section>
+      <h3>2. Para quem envias</h3>
+      <label for="nome">O teu nome</label>
+      <input class="campo" id="nome" placeholder="Zé" autocomplete="off">
+      <label for="numeroTel">Número de WhatsApp da outra pessoa (opcional)</label>
+      <input class="campo" id="numeroTel" inputmode="tel" placeholder="351 912 345 678" autocomplete="off">
+      <p style="margin-top:8px">Com o número, a mensagem abre já na conversa certa. Sem número, escolhes o contacto no WhatsApp.</p>
+    </section>
+    <section>
+      <h3>3. As tuas perguntas</h3>
+      <p>Junta perguntas tuas ao baralho. Ficam neste navegador e seguem por extenso na mensagem.</p>
+      <textarea class="campo" id="nova" placeholder="Escreve uma pergunta…"></textarea>
+      <div class="linha2">
+        <select class="campo" id="novaNivel"></select>
+        <button class="btn" id="juntar">Juntar</button>
+      </div>
+      <ul class="lista minhas" id="minhas" style="margin-top:12px"></ul>
+    </section>
+    <section>
+      <h3>4. Correspondência</h3>
+      <p>As cartas enviadas e recebidas não voltam a sair.</p>
+      <ul class="lista" id="historico"></ul>
+      <button class="peq" id="recomecar">Recomeçar o baralho e apagar a correspondência</button>
+    </section>
+  </aside>
+</main>
+
+<footer class="fim mono">Carta a carta · 120 perguntas originais em três níveis, para trocar à distância.</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
