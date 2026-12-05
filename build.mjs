@@ -8,7 +8,7 @@ const SITE='https://carta-a-carta.web.app';
 const NIVEIS=JSON.parse(readFileSync('data/perguntas.json','utf8'));
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 
-function pagina(titulo,desc,url,img){
+function pagina(titulo,desc,url,img,[w,h]=[1200,630]){
   const [t,d]=[esc(titulo),esc(desc)];
   return modelo.replace('<!--META-->',`<title>${t}</title>
 <meta name="description" content="${d}">
@@ -21,8 +21,8 @@ function pagina(titulo,desc,url,img){
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${img}">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="${w}">
+<meta property="og:image:height" content="${h}">
 <meta name="twitter:card" content="summary_large_image">`);
 }
 
@@ -45,11 +45,7 @@ for(const n of NIVEIS)for(const [i,t] of n.p.entries()){
   const k=`${n.id}-${String(i+1).padStart(2,'0')}`; // c-1-7 sai em /c/1-07
   const f=`ilustracoes/c-${k}.webp`;
   const il=existsSync(f)?await loadImage(f):null;
-  writeFileSync(`dist/og/c-${k}.jpg`,previa(n,i,t,il));
   writeFileSync(`dist/cartas/c-${k}.jpg`,postal(n,i,il));
-  writeFileSync(`dist/c/${k}.html`,pagina(`Carta a carta · ${n.nome} ${k.slice(2)}`,t,`${SITE}/c/${k}`,`${SITE}/og/c-${k}.jpg`));
+  writeFileSync(`dist/c/${k}.html`,pagina(`Carta a carta · ${n.nome} ${k.slice(2)}`,t,`${SITE}/c/${k}`,`${SITE}/cartas/c-${k}.jpg`,[1000,1400])); // postal em retrato: o WhatsApp mostra-o maior
 }
-// shortcut: página só para ver no WhatsApp como fica a pré-visualização em retrato; apagar depois da decisão
-writeFileSync('dist/teste-retrato.html',pagina('Carta a carta · Quebra-gelo 14',NIVEIS[0].p[13],SITE+'/teste-retrato',SITE+'/cartas/c-1-14.jpg')
-  .replace('content="1200"','content="1000"').replace('content="630"','content="1400"'));
 console.log(`dist/: ${NIVEIS.reduce((s,n)=>s+n.p.length,0)} cartas, ${ILUSTRADAS.length} com ilustração`);

@@ -1,4 +1,4 @@
-// Postal em retrato e pré-visualização de link de cada carta, em canvas, com o desenho do postal da página. Usado só no build.
+// Postal em retrato de cada carta (também a pré-visualização do link) e capa do site, em canvas, com o desenho do postal da página. Usado só no build.
 import {createCanvas, GlobalFonts, Path2D} from '@napi-rs/canvas';
 import assert from 'node:assert';
 
@@ -67,8 +67,7 @@ export function postal(n,i,il=null){
 }
 
 // pré-visualização de link 1200×630; sem i, é a capa do site
-export function previa(n,i,texto=n.p[i],il=null){
-  if(il)return previaIlustrada(n,i,texto,il);
+export function previa(n,i,texto=n.p[i]){
   const W=1200,H=630,E=480,[cv,x]=tela(W,H);
   cena(x,n,E,H,2.4,i==null?'120 perguntas':n.nome);
   if(i!=null)selo(x,n,i+1,E-28-72,28+87,.8);
@@ -76,18 +75,5 @@ export function previa(n,i,texto=n.p[i],il=null){
   pergunta(x,texto,E+56,110,W-E-112,H-220,56,30);
   x.fillStyle=INK;x.font=SLAB(30);x.fillText('Carta a carta',E+56,H-48);
   x.fillStyle='#6B6358';x.font=MONO(22);x.textAlign='right';x.fillText('CARTA-A-CARTA.WEB.APP',W-56,H-50);
-  return moldura(cv,x);
-}
-
-// com ilustração: a imagem enche o fundo e a pergunta fica no terço direito, que a ilustração deixa em papel
-function previaIlustrada(n,i,texto,il){
-  const W=1200,H=630,E=770,[cv,x]=tela(W,H);
-  const h=W*il.height/il.width;x.drawImage(il,0,(H-h)/2,W,h);
-  x.fillStyle='#F2EBDD';x.fillRect(E,0,W-E,H);
-  selo(x,n,i+1,W-40-58,24+70,.64);
-  x.fillStyle=INK;x.font=MONO(20);x.fillText(n.nome.toUpperCase(),E+30,52);
-  x.fillStyle=n.cor;x.fillRect(E+30,206,80,6);
-  pergunta(x,texto,E+30,230,W-E-70,H-330,48,26);
-  x.fillStyle=INK;x.font=SLAB(28);x.fillText('Carta a carta',E+30,H-44);
   return moldura(cv,x);
 }
