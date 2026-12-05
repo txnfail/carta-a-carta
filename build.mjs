@@ -49,4 +49,7 @@ for(const n of NIVEIS)for(const [i,t] of n.p.entries()){
   writeFileSync(`dist/cartas/c-${k}.jpg`,postal(n,i,il));
   writeFileSync(`dist/c/${k}.html`,pagina(`Carta a carta · ${n.nome} ${k.slice(2)}`,t,`${SITE}/c/${k}`,`${SITE}/og/c-${k}.jpg`));
 }
+// shortcut: página só para ver no WhatsApp como fica a pré-visualização em retrato; apagar depois da decisão
+writeFileSync('dist/teste-retrato.html',pagina('Carta a carta · Quebra-gelo 14',NIVEIS[0].p[13],SITE+'/teste-retrato',SITE+'/cartas/c-1-14.jpg')
+  .replace('content="1200"','content="1000"').replace('content="630"','content="1400"'));
 console.log(`dist/: ${NIVEIS.reduce((s,n)=>s+n.p.length,0)} cartas, ${ILUSTRADAS.length} com ilustração`);
